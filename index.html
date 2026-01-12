@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pothole Detection System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <h1>🚧 Pothole Detection System</h1>
+            <div class="location-status">
+                <span id="locationIndicator" class="status-indicator"></span>
+                <span id="locationText">Getting location...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+        <button class="tab-btn active" data-tab="report">Report Pothole</button>
+        <button class="tab-btn" data-tab="view">View Reports</button>
+        <button class="tab-btn" data-tab="authority">Authority Dashboard</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Report Pothole Tab -->
+        <section id="report-tab" class="tab-content active">
+            <div class="card">
+                <h2>Report a Pothole</h2>
+
+                <!-- Location Info -->
+                <div class="location-info">
+                    <h3>📍 Current Location</h3>
+                    <div id="currentLocation" class="location-display">
+                        <p><strong>Latitude:</strong> <span id="lat">--</span></p>
+                        <p><strong>Longitude:</strong> <span id="lng">--</span></p>
+                        <p><strong>Accuracy:</strong> <span id="accuracy">--</span> meters</p>
+                    </div>
+                </div>
+
+                <!-- Upload Options -->
+                <div class="upload-section">
+                    <h3>Upload Evidence</h3>
+
+                    <!-- Image Upload -->
+                    <div class="upload-option">
+                        <h4>📷 Upload Image</h4>
+                        <div class="drop-zone" id="imageDropZone">
+                            <p>Drag & drop image here or click to browse</p>
+                            <input type="file" id="imageInput" accept=".jpg,.jpeg,.png" hidden>
+                        </div>
+                        <div id="imagePreview" class="preview-container"></div>
+                    </div>
+
+                    <!-- Video Upload -->
+                    <div class="upload-option">
+                        <h4>🎥 Upload Video</h4>
+                        <div class="drop-zone" id="videoDropZone">
+                            <p>Drag & drop video here or click to browse</p>
+                            <input type="file" id="videoInput" accept=".mp4,.mov,.avi" hidden>
+                        </div>
+                        <div id="videoPreview" class="preview-container"></div>
+                    </div>
+
+                    <!-- Webcam Capture -->
+                    <div class="upload-option">
+                        <h4>📹 Live Webcam</h4>
+                        <div class="webcam-container">
+                            <video id="webcamVideo" autoplay playsinline></video>
+                            <canvas id="webcamCanvas" hidden></canvas>
+                            <div class="webcam-controls">
+                                <button id="startWebcam" class="btn btn-secondary">Start Webcam</button>
+                                <button id="capturePhoto" class="btn btn-secondary" disabled>Capture Photo</button>
+                                <button id="startRecording" class="btn btn-secondary" disabled>Start Recording</button>
+                                <button id="stopRecording" class="btn btn-danger" disabled hidden>Stop Recording</button>
+                            </div>
+                        </div>
+                        <div id="webcamPreview" class="preview-container"></div>
+                    </div>
+                </div>
+
+                <!-- Report Form -->
+                <div class="report-form">
+                    <h3>Report Details</h3>
+                    <form id="potholeForm">
+                        <div class="form-group">
+                            <label for="severity">Severity Level:</label>
+                            <select id="severity" required>
+                                <option value="">Select severity</option>
+                                <option value="Minor">Minor</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="Severe">Severe</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description:</label>
+                            <textarea id="description" rows="4" placeholder="Describe the pothole condition..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Submit Report</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- View Reports Tab -->
+        <section id="view-tab" class="tab-content">
+            <div class="card">
+                <h2>All Pothole Reports</h2>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <select id="filterSeverity">
+                        <option value="">All Severities</option>
+                        <option value="Minor">Minor</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Severe">Severe</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+
+                    <select id="filterStatus">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="fixed">Fixed</option>
+                    </select>
+
+                    <button id="clearFilters" class="btn btn-secondary">Clear Filters</button>
+                </div>
+
+                <!-- Statistics -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3 id="totalReports">0</h3>
+                        <p>Total Reports</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="pendingReports">0</h3>
+                        <p>Pending</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="inProgressReports">0</h3>
+                        <p>In Progress</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="fixedReports">0</h3>
+                        <p>Fixed</p>
+                    </div>
+                </div>
+
+                <!-- Map View -->
+                <div class="map-container">
+                    <h3>Map View</h3>
+                    <div id="map"></div>
+                </div>
+
+                <!-- Reports List -->
+                <div class="reports-list" id="reportsList">
+                    <!-- Reports will be dynamically added here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Authority Dashboard Tab -->
+        <section id="authority-tab" class="tab-content">
+            <div class="card">
+                <h2>Authority Dashboard</h2>
+
+                <div class="dashboard-controls">
+                    <button id="exportData" class="btn btn-secondary">Export Data (JSON)</button>
+                    <button id="clearAllData" class="btn btn-danger">Clear All Data</button>
+                </div>
+
+                <div class="authority-reports" id="authorityReports">
+                    <!-- Authority reports will be dynamically added here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
